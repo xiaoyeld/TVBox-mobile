@@ -74,7 +74,16 @@ class MainActivity : BaseVbActivity<ActivityMainBinding>() {
         mBinding.vp.postDelayed({ mBinding.vp.offscreenPageLimit = fragments.size - 1 }, 600)
 
         mBinding.bottomNav.setOnNavigationItemSelectedListener { menuItem: MenuItem ->
-            mBinding.vp.setCurrentItem(menuItem.order, false)
+            // 用 itemId 显式映射 tab 位置，避免依赖 orderInCategory：
+            // 部分机型/ROM 下 MenuItem.getOrder() 返回值异常（全为 0），导致点任意 tab 都跳回首页
+            val index = when (menuItem.itemId) {
+                R.id.navigation_home -> 0
+                R.id.navigation_live -> 1
+                R.id.navigation_cache -> 2
+                R.id.navigation_dashboard -> 3
+                else -> 0
+            }
+            mBinding.vp.setCurrentItem(index, true)
             true
         }
         mBinding.vp.addOnPageChangeListener(object : SimpleOnPageChangeListener() {
