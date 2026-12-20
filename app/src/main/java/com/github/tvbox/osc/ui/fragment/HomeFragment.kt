@@ -350,7 +350,10 @@ class HomeFragment : BaseVbFragment<FragmentHomeBinding>() {
 
     private fun refreshHomeSources() {
         val intent = Intent(App.getInstance(), MainActivity::class.java)
-        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK)
+        // CLEAR_TASK 必须配合 NEW_TASK 才会真正重建 MainActivity；
+        // 单独使用会被系统忽略，singleTop 下只回调 onNewIntent(仅切 tab)，
+        // 导致换源后首页分类/列表不重新加载
+        intent.setFlags(Intent.FLAG_ACTIVITY_CLEAR_TASK or Intent.FLAG_ACTIVITY_NEW_TASK)
         val bundle = Bundle()
         bundle.putBoolean(IntentKey.CACHE_CONFIG_CHANGED, true)
         intent.putExtras(bundle)
